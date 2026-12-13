@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E3A8A"/>
+      <stop offset="1" stop-color="#0B1B3F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- diff rows -->
+  <rect x="96" y="128" width="248" height="52" rx="14" fill="#16A34A" fill-opacity="0.22"/>
+  <text x="122" y="166" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="44" fill="#4ADE80">+</text>
+  <rect x="168" y="146" width="150" height="16" rx="8" fill="#E2E8F0"/>
+  <rect x="96" y="204" width="248" height="52" rx="14" fill="#DC2626" fill-opacity="0.22"/>
+  <text x="125" y="243" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="44" fill="#F87171">−</text>
+  <rect x="168" y="222" width="110" height="16" rx="8" fill="#E2E8F0"/>
+  <rect x="168" y="298" width="130" height="16" rx="8" fill="#94A3B8"/>
+  <rect x="168" y="346" width="80" height="16" rx="8" fill="#94A3B8"/>
+  <!-- verified seal -->
+  <circle cx="360" cy="352" r="78" fill="#0B1B3F"/>
+  <circle cx="360" cy="352" r="64" fill="#22C55E"/>
+  <path d="M327 353 l22 22 l44 -46" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
