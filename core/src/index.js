@@ -9,3 +9,4 @@ export { buildEvidence, buildOverride, verifyEvidence, digest } from './evidence
 export { detectAgentAuthorship } from './agents.js';
 export { newSecret, encodePairing, decodePairing, sameSecret, bearerFrom } from './pairing.js';
 export { appendToLedger, summarizeLedger, pullRequestStates, describeRecord, isEvidenceShape, LEDGER_MAX } from './ledger.js';
+export { DEFAULT_MONTHLY_CHECKS, monthOf, monthlyLimit, allowance, addUsage } from './usage.js';

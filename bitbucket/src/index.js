@@ -2,12 +2,13 @@
 import Resolver from '@forge/resolver';
 import {
   grade, publicQuestions, buildEvidence, buildOverride, sameCommit, shortHash, focusFor, canOverride, MIN_OVERRIDE_REASON,
+  monthOf, monthlyLimit, allowance, addUsage,
 } from '@know-your-diff/core';
 import { loadPrContext, decide } from './service.js';
 import { getUserName } from './bitbucket.js';
 import { generateQuestions } from './llm.js';
 import { fetchIssue, sendEvidence, getPairing, savePairing, deletePairing } from './jira.js';
-import { getJson, setJson, quizKey, slotKey, passesKey, evidenceKey, budgetKey, overrideKey } from './store.js';
+import { getJson, setJson, quizKey, slotKey, passesKey, evidenceKey, budgetKey, overrideKey, usageKey } from './store.js';
 
 /** Hard cap on question generations per pull request, whatever the policy says. */
 const MAX_GENERATIONS_PER_PR = 12;
@@ -62,6 +63,13 @@ async function addSpend(ids, tokens, { newCheck = false } = {}) {
   const key = budgetKey(ids.repo, ids.prId);
   const budget = await getJson(key, { generations: 0, tokens: 0 });
   await setJson(key, { generations: budget.generations + (newCheck ? 1 : 0), tokens: budget.tokens + tokens });
+  const month = usageKey(monthOf());
+  await setJson(month, addUsage(await getJson(month, null), { newCheck, tokens }));
+}
+
+/** This installation's monthly allowance. The limit can be changed with the KYD_MONTHLY_CHECKS variable. */
+async function monthlyAllowance() {
+  return allowance(await getJson(usageKey(monthOf()), null), monthlyLimit(process.env.KYD_MONTHLY_CHECKS));
 }
 
 /** The first linked work item, with its acceptance criteria when the Jira app is paired. */
@@ -123,6 +131,8 @@ resolver.define('startCheck', async ({ context }) => {
 
   const budget = await getJson(budgetKey(ids.repo, ids.prId), { generations: 0, tokens: 0 });
   if (budget.generations >= MAX_GENERATIONS_PER_PR) return { error: 'budget' };
+  const month = await monthlyAllowance();
+  if (!month.allowed) return { error: 'monthly-limit', limit: month.limit };
 
   const quiz = {
     round: (existing?.round || 0) + 1,
@@ -260,8 +270,8 @@ const settingsResolver = new Resolver();
 // Only the workspace settings page uses this resolver, and Bitbucket shows that page to workspace admins only.
 
 settingsResolver.define('getPairingStatus', async () => {
-  const pairing = await getPairing();
-  return { paired: Boolean(pairing), site: pairing?.site || null };
+  const [pairing, usage] = await Promise.all([getPairing(), monthlyAllowance()]);
+  return { paired: Boolean(pairing), site: pairing?.site || null, usage };
 });
 
 settingsResolver.define('savePairing', async ({ payload }) => {

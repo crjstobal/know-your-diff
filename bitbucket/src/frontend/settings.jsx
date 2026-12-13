@@ -22,7 +22,7 @@ function App() {
       const res = await invoke(name, payload);
       if (res?.error) setError(t(`pairingError_${res.error}`));
       else {
-        setStatus(res);
+        setStatus((cur) => ({ ...cur, ...res }));
         setCode('');
       }
     } finally {
@@ -43,6 +43,7 @@ function App() {
       ) : (
         <SectionMessage appearance="information"><Text>{t('settingsNotPaired')}</Text></SectionMessage>
       )}
+      {status?.usage ? <Text size="small">{t('settingsUsage', status.usage)}</Text> : null}
       {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
       <Stack space="space.050">
         <Label labelFor="pairing-code">{t('settingsCodeLabel')}</Label>

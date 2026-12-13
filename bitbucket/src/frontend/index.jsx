@@ -219,7 +219,8 @@ const App = () => {
     setNotice(null);
     try {
       const r = await invoke('startCheck');
-      if (r.error) setNotice(t(r.error === 'budget' ? 'budget' : r.error === 'locked' ? 'locked' : 'stale'));
+      if (r.error === 'monthly-limit') setNotice(t('monthlyLimit', { limit: r.limit }));
+      else if (r.error) setNotice(t(r.error === 'budget' ? 'budget' : r.error === 'locked' ? 'locked' : 'stale'));
       else {
         setQuestions(r.questions);
         fillMissing(r.questions);

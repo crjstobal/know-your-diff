@@ -85,6 +85,15 @@ Bitbucket Premium; on other plans it reports its result without blocking.
    claude mcp add --transport http know-your-diff https://mcp.atlassian.com/forge/1760f510-add0-44f9-bf65-48d16fc948c7
    ```
 
+## Cost control
+
+Questions are written by Forge LLM, billed to the app's developer, not to the customer's
+site. Three limits keep that bounded: one question per call (a few cents per check), at most 12
+checks per pull request, and a monthly allowance per installation (500 checks by default,
+`KYD_MONTHLY_CHECKS` to change it). Workspace admins see this month's usage on the settings page.
+When the allowance runs out, the panel says so and people named under `overrideBy` can still
+break glass, so no team is ever stuck.
+
 ## Try it
 
 Open a pull request whose title or branch mentions a Jira work item (for example

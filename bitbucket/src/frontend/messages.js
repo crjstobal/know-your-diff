@@ -52,6 +52,8 @@ const en = {
   'breakGlassError_not-required': 'This pull request does not need a check.',
   overrideActiveTitle: 'Break-glass override by {name}',
   overrideActive: 'Commit {commit} can merge without a passed check. Reason: "{reason}". Recorded as audit evidence.',
+  monthlyLimit: 'This workspace has used its {limit} comprehension checks for this month. Checks start again on the 1st. People named under overrideBy can still break glass.',
+  settingsUsage: 'This month: {used} of {limit} comprehension checks used.',
   settingsTitle: 'Connect Jira',
   settingsIntro: 'Paste the pairing code from Jira (Jira settings → Apps → Know Your Diff). Once connected, questions also test the work item\'s acceptance criteria, and every check is saved as audit evidence on the work item.',
   settingsCodeLabel: 'Pairing code',

@@ -14,6 +14,8 @@ export const passesKey = (repo, pr) => `passes:${prKey(repo, pr)}`;
 export const evidenceKey = (repo, pr) => `evidence:${prKey(repo, pr)}`;
 /** The active break-glass override on this PR: { commit, by, reason, at }. Covers one commit only. */
 export const overrideKey = (repo, pr) => `override:${prKey(repo, pr)}`;
+/** This installation's usage in one calendar month: { checks, tokens }. */
+export const usageKey = (month) => `usage:${month}`;
 /** LLM spend guard for this PR. */
 export const budgetKey = (repo, pr) => `budget:${prKey(repo, pr)}`;
 
