@@ -1,0 +1,147 @@
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+modules:
+  webtrigger:
+    - key: bitbucket-bridge
+      function: bridge
+      urlFormat: v2
+      response:
+        type: dynamic
+  jira:issueContext:
+    - key: evidence-context
+      resource: evidence
+      resolver:
+        function: ui-resolver
+      render: native
+      title: Know Your Diff
+      description: Who proved they understood the code that shipped for this work item.
+      label: Know Your Diff
+  jira:adminPage:
+    - key: pairing-page
+      resource: admin
+      resolver:
+        function: ui-resolver
+      render: native
+      title: Know Your Diff
+      useAsConfig: true
+  jira:entityProperty:
+    - key: evidence-summary
+      entityType: issue
+      propertyKey: comprehension-gate
+      values:
+        - path: status
+          type: string
+          searchAlias: comprehensionStatus
+        - path: checks
+          type: number
+          searchAlias: comprehensionChecks
+        - path: failures
+          type: number
+          searchAlias: comprehensionFailures
+        - path: reviewers
+          type: user
+          searchAlias: comprehensionReviewer
+        - path: agents
+          type: string
+          searchAlias: comprehensionAgent
+        - path: lastCheck
+          type: date
+          searchAlias: comprehensionLastCheck
+  action:
+    - key: get-comprehension-evidence
+      name: Get comprehension evidence
+      function: evidence-action
+      actionVerb: GET
+      description: >
+        Returns the comprehension-check evidence for one Jira work item: who passed or failed the
+        check on which commit, the questions and answers, whether an AI agent wrote the code,
+        and whether each record is intact.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The Jira work item key, for example PAY-142. Leave empty to use the
+            work item being viewed.
+    - key: find-unverified-changes
+      name: Find unverified changes
+      function: unverified-action
+      actionVerb: GET
+      description: >
+        Lists Jira work items whose pull requests have no passed comprehension check on the latest
+        commit, were merged under a break-glass override, or whose evidence was modified. Use for
+        audit preparation or to find AI-written changes nobody understood.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Limit the search to one Jira project, for example PAY.
+        agentOnly:
+          title: Agent-written only
+          type: boolean
+          required: false
+          description: Only include work items whose pull requests were written by an AI
+            coding agent.
+  rovo:mcp:
+    - key: comprehension-mcp
+      name: Know Your Diff
+      tools:
+        - get-comprehension-evidence
+        - find-unverified-changes
+  rovo:skill:
+    - key: comprehension-audit
+      source:
+        dir: skills/comprehension-audit
+      dependencies:
+        tools:
+          - get-comprehension-evidence
+          - find-unverified-changes
+  rovo:agent:
+    - key: comprehension-auditor
+      name: Know Your Diff auditor
+      description: Answers audit questions about who understood the code that shipped,
+        and finds AI-written changes nobody understood.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - Who understood the code that shipped for this work item?
+        - Which changes were merged without a passed comprehension check?
+        - Show AI-written changes in PAY that nobody understood
+      actions:
+        - get-comprehension-evidence
+        - find-unverified-changes
+      skills:
+        - comprehension-audit
+  function:
+    - key: bridge
+      handler: index.bridge
+    - key: ui-resolver
+      handler: index.ui
+    - key: evidence-action
+      handler: index.evidenceAction
+    - key: unverified-action
+      handler: index.unverifiedAction
+resources:
+  - key: evidence
+    path: src/frontend/evidence.jsx
+  - key: admin
+    path: src/frontend/admin.jsx
+  - key: agent-prompt
+    path: agent
+app:
+  rovo:
+    tag: kyd
+    description: Evidence that reviewers understood AI-written and risky code before approving it
+    keywords:
+      - code-review
+      - audit
+      - ai-code
+      - compliance
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/1760f510-add0-44f9-bf65-48d16fc948c7

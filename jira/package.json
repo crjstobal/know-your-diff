@@ -1,0 +1,18 @@
+{
+  "name": "know-your-diff-jira",
+  "version": "0.1.0",
+  "description": "Jira side of Know Your Diff: evidence for auditors, Rovo agent, skill and MCP tools.",
+  "main": "index.js",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "@know-your-diff/core": "file:../core",
+    "react": "^18.3.1"
+  },
+  "title": "Know Your Diff for Jira"
+}

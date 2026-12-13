@@ -1,0 +1,54 @@
+permissions:
+  scopes:
+    - read:pullrequest:bitbucket
+    - read:repository:bitbucket
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - address: "*.webtrigger.atlassian.app"
+modules:
+  bitbucket:mergeCheck:
+    - key: comprehension-check
+      function: gate
+      name: Know Your Diff
+      description: Blocks the merge until every approval of a sensitive or
+        agent-written change is backed by a passed comprehension check.
+      triggers:
+        - on-merge
+  bitbucket:repoPullRequestOverviewPanel:
+    - key: comprehension-panel
+      title: Know Your Diff
+      resource: panel
+      render: native
+      resolver:
+        function: panel-resolver
+  bitbucket:workspaceSettingsMenuPage:
+    - key: jira-pairing-page
+      title: Know Your Diff
+      resource: settings
+      render: native
+      resolver:
+        function: settings-resolver
+  llm:
+    - key: question-writer
+      model:
+        - claude
+  function:
+    - key: gate
+      handler: index.gate
+    - key: panel-resolver
+      handler: index.handler
+    - key: settings-resolver
+      handler: index.settings
+resources:
+  - key: panel
+    path: src/frontend/index.jsx
+  - key: settings
+    path: src/frontend/settings.jsx
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/ec3d200a-af51-4dda-b7f0-32e75e3aed4f

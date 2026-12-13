@@ -1,0 +1,12 @@
+{
+  "name": "@know-your-diff/core",
+  "version": "0.1.0",
+  "description": "Platform-agnostic logic for comprehension-gated code review approvals.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": "./src/index.js",
+  "scripts": {
+    "test": "node --test 'test/*.test.js'"
+  },
+  "license": "MIT"
+}
